@@ -1,98 +1,320 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estudiantina | Tablero de puntajes</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b1020;--panel:#151d33;--panel2:#1c2742;--text:#f4f6ff;--muted:#aab4d0;--accent:#8b5cf6;--accent2:#22d3ee;--line:#2b3859;--good:#34d399;--gold:#fbbf24}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#25205a 0,#0b1020 42%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-header{padding:34px 20px 24px;text-align:center}header .tag{display:inline-block;border:1px solid #6250a8;background:#34256a66;color:#d8ceff;border-radius:99px;padding:6px 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-h1{font-size:clamp(2rem,6vw,3.7rem);margin:14px 0 8px;line-height:1.05}header p{color:var(--muted);margin:0}
-main{max-width:1150px;margin:auto;padding:0 18px 50px}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:linear-gradient(145deg,#18213aee,#11182bee);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 16px 40px #0003}
-h2{font-size:1.15rem;margin:0 0 16px}.sub{color:var(--muted);font-size:.88rem;margin:-8px 0 16px}
-label{display:block;color:#c8d1e9;font-size:.83rem;margin:12px 0 6px}input,select{width:100%;background:#0c1428;border:1px solid #344363;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent2)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;color:white;background:linear-gradient(100deg,var(--accent),#6366f1);margin-top:14px}.btn.secondary{background:#293653;border:1px solid #405174}.btn.danger{background:#542b40}.btn.small{padding:7px 10px;margin:0;font-size:.78rem}.actions{display:flex;gap:8px;flex-wrap:wrap}
-.course-list{display:grid;gap:10px}.course{background:#101a30;border:1px solid #2c3b5c;border-radius:14px;padding:13px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.course strong{display:block}.course small{color:var(--muted)}.points{font-size:1.45rem;font-weight:800;color:var(--gold);white-space:nowrap}
-.score-controls{display:flex;gap:7px;align-items:center;margin-top:9px}.score-controls input{max-width:85px;padding:7px}.score-controls button{margin:0}
-.leaderboard{display:grid;gap:10px}.rank{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;background:#101a30;border:1px solid #2c3b5c;border-radius:13px;padding:12px}.medal{width:32px;height:32px;border-radius:10px;background:#293653;display:grid;place-items:center;font-weight:800}.rank:first-child{border-color:#92722d;background:linear-gradient(100deg,#44371966,#101a30)}.rank-name{font-weight:750}.rank small{color:var(--muted)}.rank-score{font-size:1.2rem;font-weight:850;color:var(--gold)}
-.winner{margin-top:15px;padding:18px;border-radius:16px;text-align:center;background:linear-gradient(120deg,#47350c,#30235f);border:1px solid #9b792f}.winner .crown{font-size:2rem}.winner h3{margin:5px 0;font-size:1.35rem}.winner p{margin:0;color:#f4d98b}
-.empty{color:var(--muted);text-align:center;padding:20px;border:1px dashed #405174;border-radius:12px}
-footer{text-align:center;color:#7f8bab;font-size:.8rem;padding:20px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}@media(max-width:440px){.row{grid-template-columns:1fr}.panel{padding:16px}}
+:root {
+  --bg:#0b1020;
+  --panel:#151d32;
+  --accent:#8b5cf6;
+  --cyan:#22d3ee;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --border:#29344d;
+}
+*{box-sizing:border-box}
+body {
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.container{max-width:950px;margin:auto}
+header{text-align:center;padding:25px 0}
+h1{font-size:30px;margin:5px}
+header p{color:var(--muted)}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:18px;
+}
+h2{font-size:20px;margin-top:0}
+input,select,button {
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:9px;
+  border:1px solid var(--border);
+  font-size:15px;
+}
+input,select{background:#0b1020;color:white}
+button {
+  background:var(--accent);
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary{background:#26334c}
+button.danger{background:#b91c1c}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.course {
+  background:#0b1020;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin:10px 0;
+}
+.course strong{font-size:18px}
+.score{font-size:25px;color:var(--cyan);font-weight:bold}
+.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--cyan)}
+#status{color:var(--cyan);font-size:14px;margin:8px 0}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:550px){
+ body{padding:12px}
+ .row{grid-template-columns:1fr}
+ h1{font-size:25px}
+}
 </style>
 </head>
 <body>
+<div class="container">
+
 <header>
-  <span class="tag">Fiesta · creatividad · competencia</span>
-  <h1>🎉 ESTUDIANTINA</h1>
-  <p>Organizá los cursos, cargá los puntajes y descubrí quién se lleva el primer puesto.</p>
+  <h1>🏆 ESTUDIANTINA</h1>
+  <p>Tablero oficial de puntajes</p>
+  <div id="status">Conectando con la base de datos...</div>
 </header>
-<main>
-<div class="grid">
+
 <section class="panel">
-  <h2>➕ Agregar curso o temática</h2>
-  <p class="sub">Podés cargar cursos, divisiones o equipos con el nombre de su temática.</p>
-  <form id="courseForm">
-    <div class="row">
-      <div><label for="courseName">Curso / equipo</label><input id="courseName" placeholder="Ej. 5° Informática" required maxlength="45"></div>
-      <div><label for="themeName">Temática</label><input id="themeName" placeholder="Ej. Superhéroes" maxlength="55"></div>
-    </div>
-    <button class="btn" type="submit">Agregar a la competencia</button>
-  </form>
-  <div style="height:1px;background:var(--line);margin:20px 0"></div>
-  <h2>🏆 Cursos participantes</h2>
-  <div id="courseList" class="course-list"><div class="empty">Todavía no hay cursos. Agregá el primero arriba.</div></div>
+  <h2>🏅 Tabla de posiciones</h2>
+  <div id="leaderboard">Cargando posiciones...</div>
 </section>
+
 <section class="panel">
-  <h2>📊 Tabla de posiciones</h2>
-  <p class="sub">Se actualiza automáticamente cada vez que sumás o restás puntos.</p>
-  <div id="leaderboard" class="leaderboard"><div class="empty">Los puntajes aparecerán acá.</div></div>
-  <div id="winner" class="winner" hidden><div class="crown">👑</div><h3 id="winnerName"></h3><p id="winnerPoints"></p></div>
-  <div class="actions" style="margin-top:16px">
-    <button class="btn secondary" id="exportBtn" type="button">Descargar resultados CSV</button>
-    <button class="btn danger" id="resetBtn" type="button">Reiniciar todo</button>
+  <h2>📚 Puntajes por curso</h2>
+  <div id="courses">Cargando cursos...</div>
+</section>
+
+<section class="panel">
+  <h2>🔐 Administración</h2>
+  <div id="login">
+    <p class="muted">Ingresá con tu cuenta de administrador para cargar y modificar puntajes.</p>
+    <input id="email" type="email" placeholder="Correo electrónico">
+    <input id="password" type="password" placeholder="Contraseña">
+    <button onclick="login()">Iniciar sesión</button>
+  </div>
+
+  <div id="admin" class="hidden">
+    <p>Sesión de administrador activa.</p>
+    <h2>➕ Cargar puntaje</h2>
+    <label>Curso</label>
+    <select id="courseSelect"></select>
+    <label>Temática</label>
+    <input id="theme" placeholder="Ej: Carroza, baile, presentación">
+    <label>Puntos</label>
+    <input id="points" type="number" value="0">
+    <button onclick="addScore()">Guardar puntaje</button>
+    <button class="secondary" onclick="logout()">Cerrar sesión</button>
   </div>
 </section>
-</div>
-<section class="panel" style="margin-top:18px">
-<h2>📝 ¿Cómo se usan los puntos?</h2>
-<p class="sub">Ingresá los puntos que obtuvo cada curso en cada actividad. Podés sumar o descontar puntos según las reglas de tu estudiantina.</p>
-<div class="row">
-<div><label>Ideas de actividades</label><p style="color:var(--muted);line-height:1.7;margin:0">• Presentación de temática<br>• Carroza o decoración<br>• Baile y coreografía<br>• Juegos y competencias<br>• Vestuario y creatividad<br>• Compañerismo y participación</p></div>
-<div><label>Importante</label><p style="color:var(--muted);line-height:1.7;margin:0">Los puntajes se guardan automáticamente en este navegador. Para compartir el resultado, descargá el CSV. Si dos cursos empatan, aparecerán con el mismo puntaje en la tabla.</p></div>
-</div>
+
+<section class="panel">
+  <h2>📋 Detalle de puntajes</h2>
+  <div id="details">Cargando...</div>
 </section>
-</main>
+
 <footer>Estudiantina · Tablero de puntajes</footer>
+</div>
+
 <script>
-const KEY='estudiantina_board_v1';
-let courses=[];
-try{courses=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){courses=[]}
-const $=id=>document.getElementById(id);
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem(KEY,JSON.stringify(courses));render()}
-function addCourse(name,theme){courses.push({id:Date.now()+Math.random(),name,theme:theme||'Sin temática',points:0});save()}
-function changePoints(id,delta){const c=courses.find(x=>x.id===id);if(c)c.points=Math.max(0,c.points+delta);save()}
-function setPoints(id,value){const c=courses.find(x=>x.id===id);if(c)c.points=Math.max(0,Number(value)||0);save()}
-function removeCourse(id){courses=courses.filter(x=>x.id!==id);save()}
-function render(){
- const list=$('courseList'),board=$('leaderboard');
- if(!courses.length){list.innerHTML='<div class="empty">Todavía no hay cursos. Agregá el primero arriba.</div>';board.innerHTML='<div class="empty">Los puntajes aparecerán acá.</div>';$('winner').hidden=true;return}
- list.innerHTML=courses.map(c=>`<article class="course"><div><strong>${safe(c.name)}</strong><small>🎭 ${safe(c.theme)}</small><div class="score-controls"><button class="btn small" data-add="${c.id}" data-delta="1">+1</button><button class="btn small secondary" data-add="${c.id}" data-delta="5">+5</button><button class="btn small secondary" data-add="${c.id}" data-delta="-1">−1</button><input aria-label="Puntaje de ${safe(c.name)}" type="number" min="0" value="${c.points}" data-points="${c.id}"><button class="btn small danger" data-remove="${c.id}">Eliminar</button></div></div><div class="points">${c.points} pts</div></article>`).join('');
- const sorted=[...courses].sort((a,b)=>b.points-a.points);
- board.innerHTML=sorted.map((c,i)=>`<div class="rank"><div class="medal">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div><div><div class="rank-name">${safe(c.name)}</div><small>${safe(c.theme)}</small></div><div class="rank-score">${c.points} pts</div></div>`).join('');
- const top=sorted[0], tied=sorted.filter(c=>c.points===top.points);
- $('winner').hidden=false;
- $('winnerName').textContent=tied.length>1?'¡Hay un empate!':`¡${top.name} va primero!`;
- $('winnerPoints').textContent=tied.length>1?`Empatados: ${tied.map(c=>c.name).join(' y ')} · ${top.points} puntos`:`${top.points} puntos acumulados`;
+const SUPABASE_URL = "https://qfelihbamkbmyatyvksi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Zpa5RJuw4yLKUA0OPePj-w_HsNuMSkL";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let courses = [];
+let scores = [];
+let isAdmin = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
-$('courseForm').addEventListener('submit',e=>{e.preventDefault();addCourse($('courseName').value.trim(),$('themeName').value.trim());$('courseForm').reset();$('courseName').focus()});
-$('courseList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)changePoints(Number(b.dataset.add),Number(b.dataset.delta));if(b.dataset.remove&&!confirm('¿Eliminar este curso y sus puntos?'))return;else if(b.dataset.remove)removeCourse(Number(b.dataset.remove))});
-$('courseList').addEventListener('change',e=>{if(e.target.dataset.points)setPoints(Number(e.target.dataset.points),e.target.value)});
-$('resetBtn').addEventListener('click',()=>{if(confirm('¿Seguro que querés borrar todos los cursos y puntajes?')){courses=[];save()}});
-$('exportBtn').addEventListener('click',()=>{const rows=[['Curso','Temática','Puntos'],...courses.slice().sort((a,b)=>b.points-a.points).map(c=>[c.name,c.theme,c.points])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='resultados-estudiantina.csv';a.click();URL.revokeObjectURL(a.href)});
-render();
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+async function loadData() {
+  status("Actualizando puntajes...");
+
+  const [c, p] = await Promise.all([
+    db.from("cursos").select("*").order("id"),
+    db.from("puntajes").select("*").order("id")
+  ]);
+
+  if(c.error || p.error) {
+    status("Error al cargar los datos: " + (c.error?.message || p.error?.message));
+    return;
+  }
+
+  courses = c.data || [];
+  scores = p.data || [];
+
+  render();
+  status("Conectado correctamente ✓");
+}
+
+function render() {
+  const totals = courses.map(course => {
+    const rows = scores.filter(s => Number(s.curso_id) === Number(course.id));
+    return {
+      ...course,
+      total: rows.reduce((sum,s) => sum + Number(s.puntos || 0),0)
+    };
+  }).sort((a,b) => b.total-a.total);
+
+  $("leaderboard").innerHTML = totals.length
+    ? `<table>
+      <tr><th>Pos.</th><th>Curso</th><th>Puntos</th></tr>
+      ${totals.map((c,i)=>`
+        <tr>
+          <td>${i+1}°</td>
+          <td>${escapeHTML(c.nombre)}</td>
+          <td><strong>${c.total}</strong></td>
+        </tr>`).join("")}
+      </table>
+      <p class="muted">🏆 Lidera: ${escapeHTML(totals[0].nombre)}</p>`
+    : "Todavía no hay cursos cargados.";
+
+  $("courses").innerHTML = courses.map(c => {
+    const total = scores
+      .filter(s => Number(s.curso_id) === Number(c.id))
+      .reduce((sum,s) => sum + Number(s.puntos || 0),0);
+
+    return `<div class="course">
+      <strong>${escapeHTML(c.nombre)}</strong>
+      <div class="score">${total} puntos</div>
+    </div>`;
+  }).join("") || "No hay cursos cargados.";
+
+  $("courseSelect").innerHTML = courses.map(c =>
+    `<option value="${c.id}">${escapeHTML(c.nombre)}</option>`
+  ).join("");
+
+  $("details").innerHTML = scores.length
+    ? `<table>
+      <tr><th>Curso</th><th>Temática</th><th>Puntos</th>${isAdmin?'<th>Acciones</th>':""}</tr>
+      ${scores.map(s=>{
+        const course = courses.find(c=>Number(c.id)===Number(s.curso_id));
+        return `<tr>
+          <td>${escapeHTML(course?.nombre || "Curso")}</td>
+          <td>${escapeHTML(s.tema)}</td>
+          <td>${s.puntos}</td>
+          ${isAdmin?`<td>
+            <button onclick="changePoints(${s.id},1)">+1</button>
+            <button class="secondary" onclick="changePoints(${s.id},-1)">-1</button>
+            <button class="danger" onclick="deleteScore(${s.id})">Eliminar</button>
+          </td>`:""}
+        </tr>`;
+      }).join("")}
+      </table>`
+    : "Todavía no se cargaron puntajes.";
+}
+
+async function login() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password) {
+    alert("Completá el correo y la contraseña.");
+    return;
+  }
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if(error) {
+    alert("No se pudo iniciar sesión: " + error.message);
+    return;
+  }
+
+  await checkSession();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  await checkSession();
+}
+
+async function checkSession() {
+  const {data} = await db.auth.getSession();
+  isAdmin = !!data.session;
+
+  $("login").classList.toggle("hidden",isAdmin);
+  $("admin").classList.toggle("hidden",!isAdmin);
+
+  render();
+}
+
+async function addScore() {
+  if(!isAdmin) return alert("Iniciá sesión primero.");
+
+  const curso_id = Number($("courseSelect").value);
+  const tema = $("theme").value.trim();
+  const puntos = Number($("points").value);
+
+  if(!curso_id || !tema || !Number.isInteger(puntos)) {
+    return alert("Completá el curso, la temática y los puntos.");
+  }
+
+  const {error} = await db.from("puntajes").insert({
+    curso_id, tema, puntos
+  });
+
+  if(error) return alert("Error: " + error.message);
+
+  $("theme").value = "";
+  $("points").value = "0";
+  await loadData();
+  alert("¡Puntaje guardado!");
+}
+
+async function changePoints(id, amount) {
+  if(!isAdmin) return;
+
+  const score = scores.find(s=>Number(s.id)===Number(id));
+  if(!score) return;
+
+  const {error} = await db.from("puntajes")
+    .update({puntos:Number(score.puntos)+amount})
+    .eq("id",id);
+
+  if(error) return alert("Error: " + error.message);
+  await loadData();
+}
+
+async function deleteScore(id) {
+  if(!isAdmin) return;
+  if(!confirm("¿Querés eliminar este puntaje?")) return;
+
+  const {error} = await db.from("puntajes").delete().eq("id",id);
+
+  if(error) return alert("Error: " + error.message);
+  await loadData();
+}
+
+db.auth.onAuthStateChange(() => {
+  setTimeout(checkSession,0);
+});
+
+checkSession();
+loadData();
 </script>
 </body>
 </html>
